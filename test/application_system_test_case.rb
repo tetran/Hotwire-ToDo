@@ -1,5 +1,6 @@
 require "test_helper"
 require "support/system_test_helpers"
+require "support/capybara_chrome_wildcard_origin_fallback"
 
 # Some form controls (toggle chips, custom checkboxes) visually hide the
 # native <input> and present the <label> as the interactive surface. Clicking
