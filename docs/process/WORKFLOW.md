@@ -24,7 +24,7 @@ Before doing anything else when starting or resuming a task, you MUST:
    - Progress file path (`.progress/issue-XXXXX.md`) — Standard flow only
    - Current phase — Standard flow only (Planning / Implementation)
    - The step you are currently on (e.g., `P3`, `I2`)
-4. **If resuming a task** (new session, context compaction, or returning after a break), read `.progress/issue-XXXXX.md` first to determine the **current phase** and **current step** before announcing step 3. Do NOT guess — the progress file is authoritative. (Lightweight flow has no progress file; rely on git status and recent conversation instead.)
+4. **If resuming a task** (new session, context compaction, or returning after a break), read `.progress/issue-XXXXX.md` first to determine the **current phase** and **current step** before announcing step 3. Do NOT guess — the progress file is authoritative. Progress files are Git-ignored, so they exist only in the main checkout. In a linked worktree, read and update the copy there (the first path in `git worktree list`). (Lightweight flow has no progress file; rely on git status and recent conversation instead.)
 5. Only after announcing the above, begin the first step.
 
 ## Execution

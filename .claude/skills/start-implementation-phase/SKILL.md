@@ -27,7 +27,7 @@ If any of the above is not satisfied, this skill aborts and asks the user to con
   - Re-read `docs/process/WORKFLOW.md` in full (MANDATORY per the Entry Protocol).
 
 3. **Read the progress file**
-  - Read `.progress/issue-XXXXX.md` (5-digit zero-padded).
+  - Read `.progress/issue-XXXXX.md` (5-digit zero-padded). Progress files are Git-ignored, so they exist only in the main checkout. In a linked worktree, read and update the copy there (the first path in `git worktree list`).
   - Verify every Planning Phase checklist item (P1 through P4) is marked `[x]`.
   - If `Current Phase` still reads `Planning`, update it to `Implementation` in this step.
   - If the file is missing or P4 is incomplete, abort this skill and instruct the user to run Planning Phase first.
