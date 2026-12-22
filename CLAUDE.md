@@ -62,7 +62,7 @@ The admin panel (`/admin`) is a React SPA. When modifying the Admin area, do NOT
 
 ## Testing Discipline
 
-- **Run domain test suites**: During development, run the domain test suite that covers your changes (e.g., `bin/rails test:task`). See `docs/conventions/TESTING.md` for available suites and guidelines. Run the full suite (`bin/rails test`) only once before requesting review.
+- **Run domain test suites**: During development, run the domain test suite that covers your changes (e.g., `bin/rails test:task`). See `docs/conventions/TESTING.md` for available suites and guidelines. CI runs the full suite on the PR as required checks; do not run it locally by default.
 - **Wait for test results**: Once you start a test run, wait for it to complete before doing anything else. Never re-run tests without confirming the previous run's results. The full suite takes 5+ minutes — use `run_in_background` and wait for the completion notification.
 - **Rails 8 `bin/rails test:*` has multiple traps**: `test:*` bypasses Rake and dispatches through Thor (same-named rake tasks are dead code), `test:all` runs in a single process, and `bin/rails test test:system` is a **silent fail — exit 0 but system tests don't run**. Before touching test-related rake tasks, runner config, or CI workflows, read `docs/conventions/TESTING.md` "Rails 8 `bin/rails test:*` の dispatch 罠" section.
 

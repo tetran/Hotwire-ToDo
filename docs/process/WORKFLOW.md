@@ -128,9 +128,8 @@ I2. **Implement** — Write code and tests. During development, run the domain t
    - **Docs/config-only changes** (no application code or test files modified): domain test suite may be skipped.
    - **Delegation option (recommended when applicable)**: If the Plan Excerpt spans Rails backend and React Admin SPA, the orchestrator may delegate implementation to the `rails-developer` and `react-developer` subagents. See [I2 Delegation](#i2-delegation-optional) below and the `subagent-delegation` skill for the full contract. Delegation is opt-in — direct implementation remains valid.
    - → **Done when**: the domain test suite for the changed area passes and the implementation matches the plan (or, for docs/config-only changes, the implementation matches the plan).
-I3. **Testing** — Run the full test suite (`bin/rails test:all`) once to ensure all tests pass. In Rails 8 this is a single-process invocation that runs every file matching `test/**/*_test.rb` (unit and system tests share the same process and database connection). The full suite takes 5+ minutes — run it via `Bash` with `run_in_background: true` and wait for the completion notification. Never re-run the suite before the previous run's result is confirmed.
-   - **Docs/config-only changes**: skip this step entirely. Proceed directly to I4.
-   - → **Done when**: `bin/rails test:all` exits 0 (or skipped for docs/config-only changes).
+I3. **Testing** — CI runs the full suite on the PR as required checks, so do not run it locally by default. Confirm that every domain the change touches was covered in I2.
+   - → **Done when**: the domain test suites for all changed areas pass (skipped for docs/config-only changes).
 I4. **Local Review** — Dispatch reviewer subagents for code review. See the `subagent-delegation` skill (`## I4 parallel review` + `references/contract.md` Reviewer Dispatch Matrix) for the full procedure.
    - → **Done when**: all dispatched reviewers have returned, findings are deduplicated, and no critical/high-severity issues remain unaddressed (or the user has confirmed they can be deferred).
 I5. **Create a Pull Request** — Create a PR and request review.
@@ -148,9 +147,7 @@ For typo fixes, simple bug fixes, and small single-file changes.
 2. **Implement** - Write code and tests. Run the domain test suite for the area you are changing (see `docs/conventions/TESTING.md`).
    - **Docs/config-only changes** (no application code or test files modified): domain test suite may be skipped.
    - → **Done when**: the domain test suite for the changed area passes (or, for docs/config-only changes, the implementation is complete).
-3. **Testing** - Run the full test suite (`bin/rails test`) once to ensure all tests pass. The full suite takes 5+ minutes — run it via `Bash` with `run_in_background: true` and wait for the completion notification. Never re-run the suite before the previous run's result is confirmed.
-   - **Docs/config-only changes**: skip this step entirely. Proceed directly to step 4.
-   - → **Done when**: `bin/rails test` exits 0 (or skipped for docs/config-only changes).
+3. **Testing** - CI runs the full suite on the PR as required checks; no local full run is needed.
 4. **Create a Pull Request** - Create a PR and request review.
    - → **Done when**: the PR exists with a proper title/description and CI has been triggered.
 5. **Review Response** - Execute **all sub-steps** of the [Review Response Protocol](#review-response-protocol) in order. Do NOT skip any.
