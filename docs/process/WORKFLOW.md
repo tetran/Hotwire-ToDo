@@ -6,11 +6,11 @@ The following Claude Code resources live in the user-global config (`~/.claude/`
 
 - **`user-story-creation` skill** — Standard Flow P2
 - **`plan-reviewer` agent** — Standard Flow P3
-- **`ui-designer` agent** — Standard Flow P3 (UI Design Loop、UI 変更を伴う Issue のみ)
 
 The following resources **are bundled** with this repository and available automatically:
 
 - **`rails-developer` / `react-developer` agents** (`.claude/agents/`) — optional I2 delegation targets; see [I2 Delegation](#i2-delegation-optional) and the `subagent-delegation` skill.
+- **`ui-designer` agent** (`.claude/agents/`) — Standard Flow P3 (UI Design Loop; only for Issues with UI changes).
 - **`start-implementation-phase` skill** (`.claude/skills/`) — manual entry point for Standard Flow Implementation Phase.
 
 ## Entry Protocol (MANDATORY)
