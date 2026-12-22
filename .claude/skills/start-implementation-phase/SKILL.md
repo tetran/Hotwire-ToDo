@@ -62,4 +62,4 @@ If any of the above is not satisfied, this skill aborts and asks the user to con
 - When advancing to the next step, always update the progress file's `Current Phase` and checklist state.
 - Obtain explicit user approval before making code changes. Stop once after announcing I1 and proposing the branch creation.
 - At the start of I2, always perform the delegation classification (Procedure 6). When delegating, follow the handoff contract in the `subagent-delegation` skill (`references/contract.md`).
-- Subagents must not touch `.progress/**` (the progress file is the orchestrator's sole responsibility). Shared files (`config/routes.rb`, `app/javascript/admin/App.tsx`) are also edited directly by the orchestrator.
+- Subagents must not touch `.progress/**` (the progress file is the orchestrator's sole responsibility). `config/routes.rb` is also edited directly by the orchestrator; `app/javascript/admin/App.tsx` belongs to `react-developer`.
