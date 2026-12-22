@@ -50,11 +50,11 @@ For the direct-vs-delegate tiebreaker (orchestrator context economy), hybrid pat
 
 ## Dispatch Sizing — formal contract
 
-- **File cap**: ≤ 15 files per dispatch when changes are uniform (same edit pattern repeated); ≤ 10 files when changes are non-uniform.
+- **File cap**: ≤ 15 files per dispatch when changes are uniform (same edit pattern repeated); ≤ 8 files when changes are non-uniform. Test files count toward both caps.
 - **`maxTurns` cap**: see `.claude/agents/*.md` frontmatter — that file is the source of truth. When raising the cap, also update the `## Turn Budget Management` section per the skill's three-phase pattern.
 - **Above the cap**: split into multiple dispatches (Same-type parallel for independent batches, sequential for dependent ones), or implement directly.
 
-For the **empirical refinement** (`≤ 8 files` when tests are included), the **three-phase turn budget pattern** (Normal / Warning / Convergence), the **budget-math template**, and the **force-stop incident history** (Issue #272 / #332), see `SKILL.md` `## maxTurns dispatch sizing` and `references/dispatch-sizing.md`.
+For the **calibration evidence** behind these caps, the **three-phase turn budget pattern** (Normal / Warning / Convergence), the **budget-math template**, and the **force-stop incident history** (Issue #272 / #332), see `SKILL.md` `## maxTurns dispatch sizing` and `references/dispatch-sizing.md`.
 
 The pre-skill calibration rationale lives in `docs/reference/DELEGATION_DESIGN_NOTES.md` §1–§2.
 

@@ -30,7 +30,7 @@
 
 ## 2. Empirical bound — File caps の calibration ロジック
 
-`subagent-delegation` skill `references/contract.md` の File caps（uniform 15 / non-uniform 10）は理論モデルから導出したものではなく、**Issue #332 で観測された 1 つの bound**（19-file wholesale token-replacement dispatch が 50-turn cap に到達）から逆算で calibrate した数値である。
+`subagent-delegation` skill `references/contract.md` の File caps（uniform 15 / non-uniform 8。non-uniform は当初 10 で、Issue #272 の実測を受けて 8 に引き下げた）は理論モデルから導出したものではなく、**Issue #332 で観測された 1 つの bound**（19-file wholesale token-replacement dispatch が 50-turn cap に到達）から逆算で calibrate した数値である。
 
 closed-form turn model — 「N files の dispatch は M turns で終わる」と決定論的に予測する式 — は持っていない。理由は次のとおり：
 

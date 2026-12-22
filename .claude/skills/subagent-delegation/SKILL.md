@@ -100,13 +100,13 @@ PR #352 raised the local reviewer agents from `maxTurns: 50` to `maxTurns: 100`;
 
 ### The trap: tests count toward the file cap
 
-The contract caps at ≤ 10 files for non-uniform changes / ≤ 15 for uniform (`references/contract.md` Dispatch Sizing). Empirically, **tests consume comparable Read+Write+test-run turns to production** and must be counted in the cap. Calibration from Issue #272 (3 of 4 dispatches force-stopped):
+The file caps are defined in `references/contract.md` Dispatch Sizing. Empirically, **tests consume comparable Read+Write+test-run turns to production** and must be counted in the cap. Calibration from Issue #272 (3 of 4 dispatches force-stopped):
 
 - 9 files (5 controllers + 4 tests) → tests written, controllers never started
 - 14 files (7 production + 7 tests + i18n) → production done, 6 tests never started, hook didn't fire (silent force-stop)
 - 5 files but **read-heavy** (33 turns on Read+understand of view conventions) → ran out before edits
 
-**Rule**: soft cap = **≤ 8 files for non-uniform changes including tests** (not the documented ≤ 10). Calibrated against the 3 force-stops in Issue #272. When total exceeds 8, split production+tests across two dispatches (production with mocks first, tests second — they don't conflict because tests can mock the production interface).
+**Rule**: the non-uniform cap is **≤ 8 files including tests**. Calibrated against the 3 force-stops in Issue #272. When total exceeds 8, split production+tests across two dispatches (production with mocks first, tests second — they don't conflict because tests can mock the production interface).
 
 ### Budget math you must announce
 

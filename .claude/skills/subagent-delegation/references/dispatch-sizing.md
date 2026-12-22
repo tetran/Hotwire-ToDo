@@ -32,9 +32,8 @@ For `react-developer` in hobo, observed costs were roughly **2-4 tool_uses per s
 
 | Total files (production + tests) | Pattern |
 |---|---|
-| ≤ 12 | single dispatch |
-| 13-18 | single if really straightforward; mention budget in payload so the subagent can return early and ask for follow-up |
-| ≥ 19 | split along stage boundaries (e.g. stage B / C / D) and dispatch in parallel or sequentially |
+| Within the caps in `contract.md` Dispatch Sizing | single dispatch |
+| Above the caps | split along stage boundaries (e.g. stage B / C / D) and dispatch in parallel or sequentially |
 
 Boundary-stage rule: **after stage A (shared-prerequisite) completes in a sequential split, the remaining stages are independent — always re-evaluate parallel dispatch at that boundary, don't default to continuing sequentially.**
 
@@ -60,9 +59,9 @@ In Issue #272's I2 fork-join, **3 of 4 subagent dispatches hit the 50-turn cap**
 
 ### Calibrated rules
 
-- **Soft cap = ≤ 8 files for non-uniform changes including tests** (not the documented ≤ 10). Calibrated against the 3 force-stops in this session.
+- **Cap = ≤ 8 files for non-uniform changes including tests**. Calibrated against the 3 force-stops in this session.
 - **Split production + tests across two dispatches** when total exceeds 8 — first dispatch writes production with mocks, second writes tests. They don't conflict because tests can mock the production interface.
-- **Audit test-count separately when sizing** — production scope ≤ 5 + tests ≤ 3 is safer than total ≤ 10.
+- **Audit test-count separately when sizing** — production scope ≤ 5 + tests ≤ 3 is a safe split of the 8-file cap.
 - **Post-receipt verification is mandatory** — `git status` and `git diff --stat` against expected scope after every subagent return. Don't trust the "completed" task notification; the agent's last message text may show mid-action ellipsis even when the task event reports success.
 
 ## Budget math template (announce before dispatch)
