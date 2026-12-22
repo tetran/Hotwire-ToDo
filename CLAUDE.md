@@ -68,7 +68,7 @@ The admin panel (`/admin`) is a React SPA. When modifying the Admin area, do NOT
 
 ### Linting discipline
 
-- **Pre-existing rubocop offences on touched files**: when a PostToolUse rubocop hook fails on lines you did not touch, do NOT silently auto-fix. (1) `git stash`, (2) `bundle exec rubocop <file>` to confirm pre-existing, (3) `git stash pop`, (4) present the user with options (fix in same commit / split / skip) before editing. `-A` autocorrect is OK for `Style/*` cops; NOT for `Lint/*`, `Metrics/*`, `Security/*` — those may indicate real bugs and need deliberate fixes.
+- **Pre-existing rubocop offences on touched files**: when a PostToolUse rubocop hook fails on lines you did not touch, do NOT silently auto-fix. (1) `git show HEAD:<file> | bundle exec rubocop --stdin <file>` to confirm pre-existing (do not use `git stash` — the stash is shared across worktrees), (2) present the user with options (fix in same commit / split / skip) before editing. `-A` autocorrect is OK for `Style/*` cops; NOT for `Lint/*`, `Metrics/*`, `Security/*` — those may indicate real bugs and need deliberate fixes.
 - **`eslint-disable-next-line <rule>` requires the rule to be configured**. If `eslint-plugin-react-hooks` is not installed, `// eslint-disable-next-line react-hooks/exhaustive-deps` itself becomes a new ESLint error, not a no-op. Before reaching for a disable comment, grep `.eslintrc*` / `eslint.config.*` / `package.json` to confirm the rule exists. Default to restructuring the code (derive a primitive dep key, `useCallback`, etc.) over suppressing.
 
 ## Documentation
