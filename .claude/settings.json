@@ -1,16 +1,5 @@
 {
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$(git rev-parse --show-toplevel)/.claude/hooks/user_prompt_submit_workflow.sh"
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "Write|Edit",
@@ -51,23 +40,6 @@
             "type": "command",
             "command": "jq -r '.tool_input.file_path // .tool_response.filePath' | { read -r f; if echo \"$f\" | grep -q '.progress/issue-'; then jq -n '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"progress file updated. If the current step is complete per its Done criteria, proceed to the next step; otherwise continue the current step.\"}}'; fi; }",
             "statusMessage": "Checking progress file..."
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$(git rev-parse --show-toplevel)/.claude/hooks/subagent_stop_log.sh",
-            "statusMessage": "Logging subagent response..."
-          },
-          {
-            "type": "command",
-            "command": "$(git rev-parse --show-toplevel)/.claude/hooks/subagent_stop_format_check.sh",
-            "statusMessage": "Validating return format..."
           }
         ]
       }

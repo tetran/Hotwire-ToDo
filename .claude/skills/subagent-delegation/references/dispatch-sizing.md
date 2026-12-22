@@ -6,7 +6,7 @@ Companion to SKILL.md "maxTurns dispatch sizing". Read this when sizing any disp
 
 `maxTurns` is a hard ceiling enforced per-subagent. A "turn" here is one `AssistantMessage` cycle — multiple tool calls dispatched in parallel within a single message count as **1 turn**, while tool calls separated by intermediate model output count as separate turns. Orchestrator-reported `tool_uses` may count slightly differently (per-tool-use-block vs per-assistant-message), so 1:1 comparison is approximate. **Leave headroom.**
 
-Failure mode: when an agent hits `maxTurns`, it force-stops mid-work. The `SubagentStop` hook may not fire and `is_error` may not surface to the orchestrator-visible level. The "completed" task notification can lie. **`git status --short` after every return is the only reliable detector.**
+Failure mode: when an agent hits `maxTurns`, it force-stops mid-work. `is_error` may not surface to the orchestrator-visible level. The "completed" task notification can lie. **`git status --short` after every return is the only reliable detector.**
 
 ## Issue #332 — the original sizing miscalibration
 

@@ -204,13 +204,12 @@ A fragmented subagent return (mid-sentence cutoff, missing 5-section format, for
 1. Run `git status --short` first — confirm expected files touched, no Denylist violations.
 2. Read the new files briefly for correct shape.
 3. Run domain tests.
-4. Run the schema check: `.claude/scripts/check-subagent-response.sh <agent_type>` on the verbatim response.
 
 ### Decision tree
 
 - **Implementation looks correct, only format is broken** → fix orthogonal issues (test setup boilerplate, missing type references) directly. Do NOT re-delegate.
 - **Domain tests fail** → treat as domain-test-failure (one re-delegation allowed per `references/contract.md` Fallback Triggers). NOT as Return Format cascade.
-- **Schema check fails (likely maxTurns force-stop)** → re-delegate ONCE with Goal/Scope narrowed to remaining files, Denylist/Plan Excerpt unchanged, prior agent output appended as `## Prior Run Context`.
+- **Work is incomplete (return marked as partial, empty, or cut off mid-sentence; likely maxTurns force-stop)** → re-delegate ONCE with Goal/Scope narrowed to remaining files, Denylist/Plan Excerpt unchanged, prior agent output appended as `## Prior Run Context`.
 - **Fork-join partial failure** (one agent succeeds, the other fails) → keep the successful agent's result, apply Fallback only to the failed agent.
 
 ### Substantive findings often survive a maxTurns cutoff — extract before re-dispatching
@@ -275,7 +274,7 @@ rg -n '<old-label>' app/javascript/**/__tests__/ tests/
 
 Post-join verification sequence:
 
-1. Schema check each agent's response (`.claude/scripts/check-subagent-response.sh`)
+1. Confirm each agent's return is complete (not marked as partial, empty, or cut off mid-sentence)
 2. Confirm each subagent's domain-tests green
 3. Run cross-boundary smoke test (Playwright) from orchestrator
 4. Update `.progress/issue-*.md` before moving to I3

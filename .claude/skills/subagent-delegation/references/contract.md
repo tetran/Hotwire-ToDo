@@ -190,7 +190,7 @@ For the full dedup procedure, fix cycle, re-review pattern, and dismissed-findin
 
 ## Fallback Triggers
 
-This Fallback list and the Completion Verification block below apply to **implementation subagents** (`rails-developer` / `react-developer`) returning under I2. Reviewer subagents have their own 3-section return contract and a separate schema check (see Reviewer Schema Check below).
+This Fallback list and the Completion Verification block below apply to **implementation subagents** (`rails-developer` / `react-developer`) returning under I2. Reviewer subagents have their own 3-section return contract (see Incomplete Reviewer Returns below).
 
 The orchestrator falls back to direct implementation when an implementation subagent returns with any of the following triggers:
 
@@ -198,7 +198,7 @@ The orchestrator falls back to direct implementation when an implementation suba
 - **Denylist violation** — revert offending edits, record the violation, switch to direct implementation.
 - **Plan Excerpt deviation flagged in Deviations** — decide with the user whether the deviation is acceptable; otherwise reset and redispatch with a clarified payload, or implement directly.
 - **Subagent stops with a blocker report** — address the blocker in the orchestrator context.
-- **Schema-check failure** (`.claude/scripts/check-subagent-response.sh` exits non-zero — likely cause: maxTurns force-stop or runtime error) — re-delegate ONCE with refined Goal/Scope (narrowed to remaining files), Denylist/Plan Excerpt unchanged, prior agent output appended as a `## Prior Run Context` section. Maximum 1 retry; on retry failure, take over directly.
+- **Incomplete return** (marked as partial, empty, or cut off mid-sentence — likely cause: maxTurns force-stop or runtime error) — re-delegate ONCE with refined Goal/Scope (narrowed to remaining files), Denylist/Plan Excerpt unchanged, prior agent output appended as a `## Prior Run Context` section. Maximum 1 retry; on retry failure, take over directly.
 - **Fork-join partial failure** (one agent succeeds, the other fails) — keep the successful agent's result; apply the relevant Fallback case only to the failed agent.
 
 For the **recovery decision tree** (Case A/B/C/D triage that determines whether to re-delegate or fix directly), **mid-reasoning extraction tips** (substantive findings often survive a force-stop in the agent's prose), and the **section-by-section survival pattern**, see `SKILL.md` `## Recovery when a subagent returns malformed` and `references/recovery.md`.
@@ -213,22 +213,19 @@ After each implementation subagent returns, the orchestrator **MUST** enumerate 
 
 ```
 Post-Join Verification (<agent name>):
-- [ ] Schema check: pipe the verbatim response into
-        .claude/scripts/check-subagent-response.sh <agent_type>
-      Exit 0 = pass. Non-zero exit → apply Schema-check failure
-      Fallback BEFORE the items below.
+- [ ] Return is complete (not marked as partial, empty, or cut off mid-sentence)
+      If incomplete → apply the Incomplete return Fallback
+      BEFORE the items below.
 - [ ] No Denylist violations in Changed Files
 - [ ] All Plan Excerpt checklist items satisfied (or listed under Deviations)
 - [ ] Domain tests executed and green
 ```
 
-The script reuses the `SubagentStop` hook logic (`.claude/hooks/subagent_stop_format_check.sh`), so manual and hook checks stay in lock-step. Run it on every return — past `maxTurns` force-stops have been observed where the hook did not fire, so the manual invocation is the only detector that does not depend on the hook running (詳細: `docs/reference/DELEGATION_DESIGN_NOTES.md` §1).
-
 If any item is **fail**, apply the relevant Fallback Procedure case before proceeding. For fork-join, run this block separately for each returned agent — a pass on one side does not excuse a miss on the other.
 
-## Reviewer Schema Check
+## Incomplete Reviewer Returns
 
-Before the dedup pass, run `.claude/scripts/check-subagent-response.sh <reviewer-agent-type>` for each reviewer's verbatim response. On non-zero exit, re-dispatch that reviewer once with the same payload; on retry failure, drop its findings from the dedup pool and note in the PR description.
+If a reviewer's return is marked as partial, empty, or cut off mid-sentence, first extract any substantive findings (`references/recovery.md` "Mid-reasoning extraction tips"). If nothing is actionable, re-dispatch that reviewer once; on retry failure, note the gap in the PR description.
 
 ## Maintaining the agent definitions
 

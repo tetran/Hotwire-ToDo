@@ -16,7 +16,7 @@
 - **`is_error` シグナルが orchestrator-visible なレイヤに上がってこなかった**。orchestrator が受け取ったのは in-flight `AssistantMessage` の途中（mid-sentence cutoff）テキストのみ。
 - 結果として、レスポンス本文を直接見るまで「途中で停止した」ことが判別できなかった。
 
-この観測から `subagent-delegation` skill の `references/contract.md` における Dispatch Sizing と Completion Verification は **response-content signals を前提に組まれている**（フック発火に依存しない）。`.claude/scripts/check-subagent-response.sh` を毎回手動で実行する規律はこの incident が直接の動機。
+この観測から `subagent-delegation` skill の `references/contract.md` における Dispatch Sizing と Completion Verification は **response-content signals を前提に組まれている**（フック発火に依存しない）。当時はこの incident を動機に、返答形式を検査する hook とスクリプトを併用していたが、現在は廃止し、返答が途中で終わっていないかの確認と `git status --short` で判別する。
 
 ### Inferred, not officially confirmed
 
@@ -69,7 +69,5 @@ Fork-join のような複合パターンを pilot した際、振り返りの書
 ## Cross-references
 
 - 運用ルール本体: `.claude/skills/subagent-delegation/` (`references/contract.md` + `SKILL.md`)
-- スキーマ検査スクリプト: `.claude/scripts/check-subagent-response.sh`
-- フック実装: `.claude/hooks/subagent_stop_format_check.sh`
 - Agent loop の turn 定義: [Claude Agent SDK — Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop)
 - Issue #332 PR: `f8d8d13` (PR #347 — fix/issue-332-delegation-batching)

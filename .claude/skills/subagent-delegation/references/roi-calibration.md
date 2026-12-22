@@ -102,7 +102,7 @@ After every parallel dispatch (Pre-Fork wave, Fork wave, I4 review wave), record
 | Max duration | 192000 |
 | Sum durations | 594000 |
 | Wall-clock observed | 198s (within 15% of max) |
-| Schema check pass/fail per agent | all pass |
+| Return complete per agent | all complete |
 | Re-delegations needed | 0 |
 
 Manual assembly of wall-clock metrics at PR-writing time is painful at N ≥ 2; a row-per-dispatch template is cheap and accumulates a real calibration dataset.
