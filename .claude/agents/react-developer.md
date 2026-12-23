@@ -102,7 +102,6 @@ Final line: <verbatim last line of the test output>
 
 ### Handoff Notes for orchestrator
 <Multi-purpose section. Cover whichever of these apply:
- - Route registration details for App.tsx (path, element, guards) the orchestrator must add.
  - Any other orchestrator-owned edits still required (shared files in the Denylist).
  - Follow-up candidates, suspected issues, or observations worth flagging.
  - `/codex-review` results: list what was fixed and what was deferred (with reason) so the orchestrator can triage remaining items.

@@ -1,10 +1,10 @@
 # Recovery — when a subagent returns malformed
 
-Companion to SKILL.md "Recovery when a subagent returns malformed". Read this immediately when a subagent returns mid-sentence, with missing 5-section format, or after `.claude/scripts/check-subagent-response.sh` exits non-zero.
+Companion to SKILL.md "Recovery when a subagent returns malformed". Read this immediately when a subagent's return is marked as partial, empty, or cut off mid-sentence.
 
 ## Core principle: format violation ≠ implementation failure
 
-Fragmented subagent output (mid-sentence cutoff, missing sections, force-stop) is **surprisingly common and does not correlate with implementation quality**. In one Issue #292 incident, `react-developer` produced all 13 expected file changes cleanly but truncated its return text mid-analysis (cut off at "The vi.mock hoisting means..."). Re-delegating on format violation alone wastes a full delegation cycle.
+Incomplete subagent output (marked as partial, empty, or cut off mid-sentence) is **surprisingly common and does not correlate with implementation quality**. In one Issue #292 incident, `react-developer` produced all 13 expected file changes cleanly but truncated its return text mid-analysis (cut off at "The vi.mock hoisting means..."). Re-delegating on format violation alone wastes a full delegation cycle.
 
 The 5-section format primarily serves the orchestrator's bookkeeping (summary + deviations + handoff notes); missing it is a **process cost, not a correctness signal**.
 
@@ -13,7 +13,6 @@ The 5-section format primarily serves the orchestrator's bookkeeping (summary + 
 1. **`git status --short`** — confirm expected files touched, no Denylist violations. This is the single most informative command.
 2. **Read the new files briefly** — check correct shape (proper imports, no orphan code, sensible structure).
 3. **Run domain tests** — the configured command from the payload (`bin/rails test <path>` or `npx vitest run <path>`).
-4. **Run the schema check** — `.claude/scripts/check-subagent-response.sh <agent_type>` on the verbatim response. Exit 0 = pass.
 
 This sequence is verifiable in under 2 minutes and almost always tells you whether the implementation is correct independent of the malformed return.
 
@@ -33,11 +32,11 @@ In the Issue #292 incident, this resolved with 3 orchestrator edits (no re-deleg
 
 **Action**: treat as **domain-test-failure** per `contract.md` Fallback Triggers — one re-delegation allowed with corrective guidance (failing test output + hypothesis). NOT a Return Format cascade; the format is a separate concern.
 
-### Case C: schema check fails (likely maxTurns force-stop)
+### Case C: work is incomplete (likely maxTurns force-stop)
 
-**Signal**: `.claude/scripts/check-subagent-response.sh` exits non-zero. Likely cause: maxTurns force-stop or runtime error.
+**Signal**: the return is marked as partial, empty, or cut off mid-sentence, and `git status` shows expected files missing. Likely cause: maxTurns force-stop or runtime error.
 
-**Action**: re-delegate ONCE per `contract.md` Schema-check failure fallback. Refine the payload:
+**Action**: re-delegate ONCE per `contract.md` Incomplete return fallback. Refine the payload:
 
 - **Goal**: narrowed to remaining scope only
 - **Scope**: narrowed to files not yet completed
@@ -101,11 +100,11 @@ Document the violation in the PR description's Delegation Notes so patterns surf
 - Agent type
 - Reported `tool_uses` (if available)
 - File count (production + tests separately)
-- Whether the schema check passed
+- Whether the return was complete
 - Whether you re-delegated or fixed directly
 
 ## What NOT to do
 
 - **Do not re-delegate just to "keep the agent in charge of its domain"**. For orthogonal issues surfaced during verification (unrelated to the delegated scope), fix directly. The cost of an extra delegation cycle (~3-5 min wall-clock + payload-writing context + return-payload context) far exceeds the cost of a 2-line orchestrator edit.
-- **Do not amend the original payload and re-run from scratch** unless the schema check failed. Amending hides the partial work; the agent will redo edits already on disk and may collide with itself.
+- **Do not amend the original payload and re-run from scratch** unless the return was incomplete. Amending hides the partial work; the agent will redo edits already on disk and may collide with itself.
 - **Do not assume "completed" task notification means the work is done.** The agent's last message text may show mid-action ellipsis even when the task event reports success. `git status --short` is authoritative.

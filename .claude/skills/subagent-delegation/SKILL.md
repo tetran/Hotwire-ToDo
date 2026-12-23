@@ -1,6 +1,6 @@
 ---
 name: subagent-delegation
-description: Hobo-specific playbook for orchestrating I2 subagent delegations (fork-join / sequential / parallel / same-type / single-domain / direct) and I4 parallel review — direct-vs-delegate decisions, Pre-Fork signature freeze, payload design, maxTurns dispatch sizing, return-format handling, post-join E2E ownership, and the three-phase turn budget pattern. Load BEFORE entering I2 whenever the Plan Excerpt may touch both Rails and React, BEFORE sizing any rails-developer / react-developer dispatch (any file count), BEFORE writing fork-join payloads, BEFORE invoking ui-designer for an Admin/User mockup, BEFORE I4 reviewer dispatch, and whenever the user says "fork-join", "並列ディスパッチ", "Pre-Fork", "delegation 設計", "subagent 分割", "maxTurns 大丈夫？", "並列レビュー", or asks about classifying I2 work between sequential / fork-join / single-domain / direct. Also load when a subagent returns mid-sentence, returns a non-conforming format, or appears to have force-stopped — the recovery rules live here.
+description: Hobo-specific playbook for orchestrating I2 subagent delegations (fork-join / sequential / parallel / same-type / single-domain / direct) and I4 parallel review — direct-vs-delegate decisions, Pre-Fork signature freeze, payload design, maxTurns dispatch sizing, return-format handling, post-join E2E ownership, and the three-phase turn budget pattern. Load BEFORE entering I2 whenever the Plan Excerpt may touch both Rails and React, BEFORE sizing any rails-developer / react-developer dispatch (any file count), BEFORE writing fork-join payloads, BEFORE invoking ui-designer for an Admin/User mockup, BEFORE I4 reviewer dispatch, and whenever the user says "fork-join", "並列ディスパッチ", "Pre-Fork", "delegation 設計", "subagent 分割", "maxTurns 大丈夫？", "並列レビュー", or asks about classifying I2 work between sequential / fork-join / single-domain / direct. Also load when a subagent's return is marked as partial, empty, or cut off mid-sentence — the recovery rules live here.
 ---
 
 # Subagent Delegation Playbook (hobo)
@@ -25,7 +25,7 @@ Load BEFORE any of:
 
 Load AFTER:
 
-- [ ] A subagent returns mid-sentence, force-stopped, or with a non-conforming format → the recovery rules below
+- [ ] A subagent's return is marked as partial, empty, or cut off mid-sentence → the recovery rules below
 
 ## Direct vs Delegate — decision criteria
 
@@ -100,13 +100,13 @@ PR #352 raised the local reviewer agents from `maxTurns: 50` to `maxTurns: 100`;
 
 ### The trap: tests count toward the file cap
 
-The contract caps at ≤ 10 files for non-uniform changes / ≤ 15 for uniform (`references/contract.md` Dispatch Sizing). Empirically, **tests consume comparable Read+Write+test-run turns to production** and must be counted in the cap. Calibration from Issue #272 (3 of 4 dispatches force-stopped):
+The file caps are defined in `references/contract.md` Dispatch Sizing. Empirically, **tests consume comparable Read+Write+test-run turns to production** and must be counted in the cap. Calibration from Issue #272 (3 of 4 dispatches force-stopped):
 
 - 9 files (5 controllers + 4 tests) → tests written, controllers never started
 - 14 files (7 production + 7 tests + i18n) → production done, 6 tests never started, hook didn't fire (silent force-stop)
 - 5 files but **read-heavy** (33 turns on Read+understand of view conventions) → ran out before edits
 
-**Rule**: soft cap = **≤ 8 files for non-uniform changes including tests** (not the documented ≤ 10). Calibrated against the 3 force-stops in Issue #272. When total exceeds 8, split production+tests across two dispatches (production with mocks first, tests second — they don't conflict because tests can mock the production interface).
+**Rule**: the non-uniform cap is **≤ 8 files including tests**. Calibrated against the 3 force-stops in Issue #272. When total exceeds 8, split production+tests across two dispatches (production with mocks first, tests second — they don't conflict because tests can mock the production interface).
 
 ### Budget math you must announce
 
@@ -197,20 +197,19 @@ Full duplication rationale + Issue #297 evidence: `references/payload-design.md`
 
 ## Recovery when a subagent returns malformed
 
-A fragmented subagent return (mid-sentence cutoff, missing 5-section format, force-stop) **does not imply implementation failure**. In one incident, react-developer produced all 13 expected file changes cleanly but truncated mid-analysis. Re-delegating on format violation alone wastes a full delegation cycle.
+An incomplete subagent return (marked as partial, empty, or cut off mid-sentence) **does not imply implementation failure**. In one incident, react-developer produced all 13 expected file changes cleanly but truncated mid-analysis. Re-delegating on format violation alone wastes a full delegation cycle.
 
 ### Procedure
 
 1. Run `git status --short` first — confirm expected files touched, no Denylist violations.
 2. Read the new files briefly for correct shape.
 3. Run domain tests.
-4. Run the schema check: `.claude/scripts/check-subagent-response.sh <agent_type>` on the verbatim response.
 
 ### Decision tree
 
 - **Implementation looks correct, only format is broken** → fix orthogonal issues (test setup boilerplate, missing type references) directly. Do NOT re-delegate.
 - **Domain tests fail** → treat as domain-test-failure (one re-delegation allowed per `references/contract.md` Fallback Triggers). NOT as Return Format cascade.
-- **Schema check fails (likely maxTurns force-stop)** → re-delegate ONCE with Goal/Scope narrowed to remaining files, Denylist/Plan Excerpt unchanged, prior agent output appended as `## Prior Run Context`.
+- **Work is incomplete (return marked as partial, empty, or cut off mid-sentence; likely maxTurns force-stop)** → re-delegate ONCE with Goal/Scope narrowed to remaining files, Denylist/Plan Excerpt unchanged, prior agent output appended as `## Prior Run Context`.
 - **Fork-join partial failure** (one agent succeeds, the other fails) → keep the successful agent's result, apply Fallback only to the failed agent.
 
 ### Substantive findings often survive a maxTurns cutoff — extract before re-dispatching
@@ -275,7 +274,7 @@ rg -n '<old-label>' app/javascript/**/__tests__/ tests/
 
 Post-join verification sequence:
 
-1. Schema check each agent's response (`.claude/scripts/check-subagent-response.sh`)
+1. Confirm each agent's return is complete (not marked as partial, empty, or cut off mid-sentence)
 2. Confirm each subagent's domain-tests green
 3. Run cross-boundary smoke test (Playwright) from orchestrator
 4. Update `.progress/issue-*.md` before moving to I3

@@ -16,23 +16,22 @@
 | `bin/rails test:suggestion` | Suggestion | Suggestion*, SuggestedTask, Prompt* モデル + suggestion サービス + suggestion コントローラ |
 | `bin/rails test:admin` | Admin | Role, Permission, RolePermission, UserRole, AdminLoginHistory モデル + 全 admin API コントローラ + authorization concern |
 | `bin/rails test:llm` | LLM | LlmModel, LlmProvider モデル + LLM クライアント + LLM サービス |
-| `bin/rails test:all` | 全体 | `bin/rails test` + `bin/rails test:system`（レビュー依頼前のフルスイート実行用） |
+| `bin/rails test:all` | 全体 | `bin/rails test` + `bin/rails test:system`（CI の失敗を手元で再現する場合など） |
 
 変更が複数ドメインに跨る場合は、該当するスイートを複数実行する。
 
-### レビュー依頼前: フルスイートを1回実行
+### フルスイートは CI で実行する
 
-レビュー依頼の前に `bin/rails test:all` を1回走らせて、ドメインをまたぐ予期せぬリグレッションを捕捉する。`test:all` は Rails 8 の `Rails::Command::TestCommand#all` (Thor) が intercept するビルトインコマンドで、`test/**/*_test.rb` にマッチする全ファイル（unit + system）を **単一プロセス** で実行する（サブプロセス分割ではない）。
+PR では `test` / `vitest` / `system-test` / `e2e-test` が必須チェックとして走り、ドメインをまたぐリグレッションを捕捉する。そのため、ローカルでのフルスイート実行は原則不要。
 
-- Standard Flow: `bin/rails test:all` を使う（system tests 含む）
-- Lightweight Flow: `bin/rails test` のみで可（typo/小変更は system tests 不要）
+CI の失敗を再現する場合や、テスト基盤そのものを変更する場合は、ローカルで `bin/rails test:all` を使う。`test:all` は Rails 8 の `Rails::Command::TestCommand#all` (Thor) が intercept するビルトインコマンドで、`test/**/*_test.rb` にマッチする全ファイル（unit + system）を **単一プロセス** で実行する（サブプロセス分割ではない）。
 
 ### 実行するスイートの選び方
 
 1. 変更がどのドメインに属するか特定する
 2. そのドメインのスイートを実行する
 3. 落ちたら修正して同じスイートを再実行する
-4. PR 作成前にフルスイートを1回実行する
+4. PR を作成し、CI の必須チェックがすべて通ることを確認する
 
 ### テストスイートのメンテナンス
 

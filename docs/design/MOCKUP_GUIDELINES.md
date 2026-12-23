@@ -241,7 +241,7 @@ If a pattern of skips emerges, escalate to a `.claude/hooks/` enforcement layer.
 
 ### What "approved" means
 
-Per [`docs/process/WORKFLOW.md`](../process/WORKFLOW.md) P3 (verbatim):
+Per [`docs/process/WORKFLOW.md`](../process/WORKFLOW.md) P3 "Approved mockup is the contract", in full:
 
 > Once the user approves the mockup, the visible UI element set is binding. The `Plan` agent iterates on details (tokens, copy, validation rules) within the approved element set; **adding new UI elements or removing required elements is a spec change, not a fill-in-detail**, and requires re-confirmation with the user before the plan is finalized. The mockup's branching ("default behavior + edge-case branch") is itself part of the contract — a "default + only-show-when-needed" pattern is meaningfully different from "always show".
 
