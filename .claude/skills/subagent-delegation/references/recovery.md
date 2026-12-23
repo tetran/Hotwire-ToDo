@@ -1,10 +1,10 @@
 # Recovery — when a subagent returns malformed
 
-Companion to SKILL.md "Recovery when a subagent returns malformed". Read this immediately when a subagent returns mid-sentence, or with missing 5-section format.
+Companion to SKILL.md "Recovery when a subagent returns malformed". Read this immediately when a subagent's return is marked as partial, empty, or cut off mid-sentence.
 
 ## Core principle: format violation ≠ implementation failure
 
-Fragmented subagent output (mid-sentence cutoff, missing sections, force-stop) is **surprisingly common and does not correlate with implementation quality**. In one Issue #292 incident, `react-developer` produced all 13 expected file changes cleanly but truncated its return text mid-analysis (cut off at "The vi.mock hoisting means..."). Re-delegating on format violation alone wastes a full delegation cycle.
+Incomplete subagent output (marked as partial, empty, or cut off mid-sentence) is **surprisingly common and does not correlate with implementation quality**. In one Issue #292 incident, `react-developer` produced all 13 expected file changes cleanly but truncated its return text mid-analysis (cut off at "The vi.mock hoisting means..."). Re-delegating on format violation alone wastes a full delegation cycle.
 
 The 5-section format primarily serves the orchestrator's bookkeeping (summary + deviations + handoff notes); missing it is a **process cost, not a correctness signal**.
 

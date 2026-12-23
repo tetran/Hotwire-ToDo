@@ -1,6 +1,6 @@
 ---
 name: subagent-delegation
-description: Hobo-specific playbook for orchestrating I2 subagent delegations (fork-join / sequential / parallel / same-type / single-domain / direct) and I4 parallel review — direct-vs-delegate decisions, Pre-Fork signature freeze, payload design, maxTurns dispatch sizing, return-format handling, post-join E2E ownership, and the three-phase turn budget pattern. Load BEFORE entering I2 whenever the Plan Excerpt may touch both Rails and React, BEFORE sizing any rails-developer / react-developer dispatch (any file count), BEFORE writing fork-join payloads, BEFORE invoking ui-designer for an Admin/User mockup, BEFORE I4 reviewer dispatch, and whenever the user says "fork-join", "並列ディスパッチ", "Pre-Fork", "delegation 設計", "subagent 分割", "maxTurns 大丈夫？", "並列レビュー", or asks about classifying I2 work between sequential / fork-join / single-domain / direct. Also load when a subagent returns mid-sentence, returns a non-conforming format, or appears to have force-stopped — the recovery rules live here.
+description: Hobo-specific playbook for orchestrating I2 subagent delegations (fork-join / sequential / parallel / same-type / single-domain / direct) and I4 parallel review — direct-vs-delegate decisions, Pre-Fork signature freeze, payload design, maxTurns dispatch sizing, return-format handling, post-join E2E ownership, and the three-phase turn budget pattern. Load BEFORE entering I2 whenever the Plan Excerpt may touch both Rails and React, BEFORE sizing any rails-developer / react-developer dispatch (any file count), BEFORE writing fork-join payloads, BEFORE invoking ui-designer for an Admin/User mockup, BEFORE I4 reviewer dispatch, and whenever the user says "fork-join", "並列ディスパッチ", "Pre-Fork", "delegation 設計", "subagent 分割", "maxTurns 大丈夫？", "並列レビュー", or asks about classifying I2 work between sequential / fork-join / single-domain / direct. Also load when a subagent's return is marked as partial, empty, or cut off mid-sentence — the recovery rules live here.
 ---
 
 # Subagent Delegation Playbook (hobo)
@@ -25,7 +25,7 @@ Load BEFORE any of:
 
 Load AFTER:
 
-- [ ] A subagent returns mid-sentence, force-stopped, or with a non-conforming format → the recovery rules below
+- [ ] A subagent's return is marked as partial, empty, or cut off mid-sentence → the recovery rules below
 
 ## Direct vs Delegate — decision criteria
 
@@ -197,7 +197,7 @@ Full duplication rationale + Issue #297 evidence: `references/payload-design.md`
 
 ## Recovery when a subagent returns malformed
 
-A fragmented subagent return (mid-sentence cutoff, missing 5-section format, force-stop) **does not imply implementation failure**. In one incident, react-developer produced all 13 expected file changes cleanly but truncated mid-analysis. Re-delegating on format violation alone wastes a full delegation cycle.
+An incomplete subagent return (marked as partial, empty, or cut off mid-sentence) **does not imply implementation failure**. In one incident, react-developer produced all 13 expected file changes cleanly but truncated mid-analysis. Re-delegating on format violation alone wastes a full delegation cycle.
 
 ### Procedure
 
