@@ -16,6 +16,8 @@ Codex is unusually good at catching this class of bug because it reads holistica
 
 PR #347 (hobo, 2026-04-25) modified `docs/process/DELEGATION.md` to add Schema-check failure handling, Completion Verification rules, and reviewer-vs-developer Required Return Format distinctions. `codex review --base main` ran 5 rounds.
 
+> Historical record: `DELEGATION.md`, the Schema check, and `check-subagent-response.sh` described below no longer exist.
+
 ### Round 1 — gross errors
 
 **[P1]** `react-developer`'s final section in the doc was named `### Handoff Notes for orchestrator`, but the Schema-check rule at `.claude/scripts/check-subagent-response.sh` referenced `### Handoff Notes` (no suffix). The Schema check would reject every valid `react-developer` response.

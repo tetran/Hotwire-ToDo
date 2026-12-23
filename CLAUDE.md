@@ -62,13 +62,13 @@ The admin panel (`/admin`) is a React SPA. When modifying the Admin area, do NOT
 
 ## Testing Discipline
 
-- **Run domain test suites**: During development, run the domain test suite that covers your changes (e.g., `bin/rails test:task`). See `docs/conventions/TESTING.md` for available suites and guidelines. Run the full suite (`bin/rails test`) only once before requesting review.
+- **Run domain test suites**: During development, run the domain test suite that covers your changes (e.g., `bin/rails test:task`). See `docs/conventions/TESTING.md` for available suites and guidelines. CI runs the full suite on the PR as required checks; do not run it locally by default.
 - **Wait for test results**: Once you start a test run, wait for it to complete before doing anything else. Never re-run tests without confirming the previous run's results. The full suite takes 5+ minutes — use `run_in_background` and wait for the completion notification.
 - **Rails 8 `bin/rails test:*` has multiple traps**: `test:*` bypasses Rake and dispatches through Thor (same-named rake tasks are dead code), `test:all` runs in a single process, and `bin/rails test test:system` is a **silent fail — exit 0 but system tests don't run**. Before touching test-related rake tasks, runner config, or CI workflows, read `docs/conventions/TESTING.md` "Rails 8 `bin/rails test:*` の dispatch 罠" section.
 
 ### Linting discipline
 
-- **Pre-existing rubocop offences on touched files**: when a PostToolUse rubocop hook fails on lines you did not touch, do NOT silently auto-fix. (1) `git stash`, (2) `bundle exec rubocop <file>` to confirm pre-existing, (3) `git stash pop`, (4) present the user with options (fix in same commit / split / skip) before editing. `-A` autocorrect is OK for `Style/*` cops; NOT for `Lint/*`, `Metrics/*`, `Security/*` — those may indicate real bugs and need deliberate fixes.
+- **Pre-existing rubocop offences on touched files**: when a PostToolUse rubocop hook fails on lines you did not touch, do NOT silently auto-fix. (1) `git show HEAD:<file> | bundle exec rubocop --stdin <file>` to confirm pre-existing (do not use `git stash` — the stash is shared across worktrees), (2) present the user with options (fix in same commit / split / skip) before editing. `-A` autocorrect is OK for `Style/*` cops; NOT for `Lint/*`, `Metrics/*`, `Security/*` — those may indicate real bugs and need deliberate fixes.
 - **`eslint-disable-next-line <rule>` requires the rule to be configured**. If `eslint-plugin-react-hooks` is not installed, `// eslint-disable-next-line react-hooks/exhaustive-deps` itself becomes a new ESLint error, not a no-op. Before reaching for a disable comment, grep `.eslintrc*` / `eslint.config.*` / `package.json` to confirm the rule exists. Default to restructuring the code (derive a primitive dep key, `useCallback`, etc.) over suppressing.
 
 ## Documentation

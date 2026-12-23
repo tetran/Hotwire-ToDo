@@ -1,16 +1,5 @@
 {
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$(git rev-parse --show-toplevel)/.claude/hooks/user_prompt_submit_workflow.sh"
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "Write|Edit",
@@ -39,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty'); if echo \"$f\" | rg -q '\\.rb$'; then result=$(bundle exec rubocop --no-color \"$f\" 2>&1); rc=$?; if [ $rc -ne 0 ]; then safe_result=$(printf '%s' \"$result\" | tr -cd '\\11\\12\\15\\40-\\176'); snippet=$(printf '%s' \"$safe_result\" | sed -n '1,20p'); jq -n --arg hdr \"RuboCop issues in $f (exit $rc). Fix them:\" --arg body \"$snippet\" '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":($hdr + \"\\n\" + $body)}}'; fi; fi; true",
+            "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty'); if echo \"$f\" | rg -q '\\.rb$'; then result=$(bundle exec rubocop --no-color \"$f\" 2>&1); rc=$?; if [ $rc -ne 0 ]; then safe_result=$(printf '%s' \"$result\" | tr -cd '\\11\\12\\15\\40-\\176'); snippet=$(printf '%s' \"$safe_result\" | sed -n '1,20p'); jq -n --arg hdr \"RuboCop issues in $f (exit $rc). Fix the ones on lines you changed; for pre-existing ones, follow Linting discipline in CLAUDE.md:\" --arg body \"$snippet\" '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":($hdr + \"\\n\" + $body)}}'; fi; fi; true",
             "statusMessage": "Running rubocop..."
           },
           {
@@ -51,23 +40,6 @@
             "type": "command",
             "command": "jq -r '.tool_input.file_path // .tool_response.filePath' | { read -r f; if echo \"$f\" | grep -q '.progress/issue-'; then jq -n '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"progress file updated. If the current step is complete per its Done criteria, proceed to the next step; otherwise continue the current step.\"}}'; fi; }",
             "statusMessage": "Checking progress file..."
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$(git rev-parse --show-toplevel)/.claude/hooks/subagent_stop_log.sh",
-            "statusMessage": "Logging subagent response..."
-          },
-          {
-            "type": "command",
-            "command": "$(git rev-parse --show-toplevel)/.claude/hooks/subagent_stop_format_check.sh",
-            "statusMessage": "Validating return format..."
           }
         ]
       }

@@ -97,7 +97,7 @@ Once the user approves the mockup, the visible UI element set is **binding** (pe
 
 Your return summary must remind the orchestrator to perform these steps in order:
 
-1. **`gh gist create --secret docs/design/mockups/issue-XXXXX-<feature>-mockup.html --desc "issue-XXXXX mockup"`** — secret by default; do NOT pass `--public`.
+1. **`gh gist create docs/design/mockups/issue-XXXXX-<feature>-mockup.html --desc "issue-XXXXX mockup"`** — secret by default; do NOT pass `--public`.
 2. **Post the gist URL as a comment on the issue** so the user has an externally-shareable link.
 3. **Record the gist URL in `.progress/issue-XXXXX.md`** under the P3 sub-item: `- [x] UI Design Loop — Mockup gist URL: <url>`.
 4. **Pass the gist URL to `plan-reviewer`** in the review prompt's compliance context so the reviewer can run mockup-vs-plan integrity checks.
@@ -128,7 +128,7 @@ docs/design/mockups/issue-XXXXX-<feature>-mockup.html
 
 ## Post-approval reminder
 Once the user approves, the orchestrator must:
-1. `gh gist create --secret docs/design/mockups/issue-XXXXX-<feature>-mockup.html --desc "issue-XXXXX mockup"`
+1. `gh gist create docs/design/mockups/issue-XXXXX-<feature>-mockup.html --desc "issue-XXXXX mockup"`
 2. Post the gist URL as an issue comment
 3. Record the gist URL in `.progress/issue-XXXXX.md` (P3 sub-item)
 4. Pass the gist URL to `plan-reviewer` in its compliance context

@@ -16,7 +16,7 @@
 - **`is_error` シグナルが orchestrator-visible なレイヤに上がってこなかった**。orchestrator が受け取ったのは in-flight `AssistantMessage` の途中（mid-sentence cutoff）テキストのみ。
 - 結果として、レスポンス本文を直接見るまで「途中で停止した」ことが判別できなかった。
 
-この観測から `subagent-delegation` skill の `references/contract.md` における Dispatch Sizing と Completion Verification は **response-content signals を前提に組まれている**（フック発火に依存しない）。`.claude/scripts/check-subagent-response.sh` を毎回手動で実行する規律はこの incident が直接の動機。
+この観測から `subagent-delegation` skill の `references/contract.md` における Dispatch Sizing と Completion Verification は **response-content signals を前提に組まれている**（フック発火に依存しない）。当時はこの incident を動機に、返答形式を検査する hook とスクリプトを併用していたが、現在は廃止し、返答が途中で終わっていないかの確認と `git status --short` で判別する。
 
 ### Inferred, not officially confirmed
 
@@ -30,7 +30,7 @@
 
 ## 2. Empirical bound — File caps の calibration ロジック
 
-`subagent-delegation` skill `references/contract.md` の File caps（uniform 15 / non-uniform 10）は理論モデルから導出したものではなく、**Issue #332 で観測された 1 つの bound**（19-file wholesale token-replacement dispatch が 50-turn cap に到達）から逆算で calibrate した数値である。
+`subagent-delegation` skill `references/contract.md` の File caps（uniform 15 / non-uniform 8。non-uniform は当初 10 で、Issue #272 の実測を受けて 8 に引き下げた）は理論モデルから導出したものではなく、**Issue #332 で観測された 1 つの bound**（19-file wholesale token-replacement dispatch が 50-turn cap に到達）から逆算で calibrate した数値である。
 
 closed-form turn model — 「N files の dispatch は M turns で終わる」と決定論的に予測する式 — は持っていない。理由は次のとおり：
 
@@ -69,7 +69,5 @@ Fork-join のような複合パターンを pilot した際、振り返りの書
 ## Cross-references
 
 - 運用ルール本体: `.claude/skills/subagent-delegation/` (`references/contract.md` + `SKILL.md`)
-- スキーマ検査スクリプト: `.claude/scripts/check-subagent-response.sh`
-- フック実装: `.claude/hooks/subagent_stop_format_check.sh`
 - Agent loop の turn 定義: [Claude Agent SDK — Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop)
 - Issue #332 PR: `f8d8d13` (PR #347 — fix/issue-332-delegation-batching)
