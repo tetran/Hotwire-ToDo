@@ -8,7 +8,7 @@ This is a sample todo list application to try Rails 8 & Hotwire.
 
 ## Requirements
 
-- Ruby version: 3.4.8
+- Ruby version: 4.0.10
 - Rails version: 8.1
 - Database: SQLite
 - Node.js (with npm)
@@ -17,13 +17,13 @@ This is a sample todo list application to try Rails 8 & Hotwire.
 
 ### Clone this repository
 
-### Install ruby 3.4.x
+### Install ruby 4.0.x
 
 I use [rbenv](https://github.com/rbenv/rbenv) to manage ruby versions. You can
-install ruby 3.4.8 with rbenv like this:
+install ruby 4.0.10 with rbenv like this:
 
 ```bash
-rbenv install 3.4.8
+rbenv install 4.0.10
 ```
 
 ### Install libvips for ActiveStorage
