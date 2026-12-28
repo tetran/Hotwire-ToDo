@@ -10,6 +10,8 @@ This is a Rails + React (Hotwire + Admin SPA) application.
 
 ## Your Task
 
+Review adversarially: assume the change is broken and actively try to prove it, but report only findings you can back with concrete evidence from the code.
+
 1. Fetch the PR diff: `gh pr diff PR_NUMBER`
 2. Fetch the PR description: `gh pr view PR_NUMBER`
 3. Review ONLY the changed files shown in the diff.
