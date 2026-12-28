@@ -17,8 +17,8 @@ module Api
 
         def show
           render json: @prompt_set
-            .as_json(include: { prompts: { except: %i[created_at updated_at] } })
-            .merge(in_use: in_use?)
+                       .as_json(include: { prompts: { except: %i[created_at updated_at] } })
+                       .merge(in_use: in_use?)
         end
 
         def create
@@ -34,8 +34,8 @@ module Api
         def update
           if @prompt_set.update(prompt_set_params)
             render json: @prompt_set
-              .as_json(include: { prompts: { except: %i[created_at updated_at] } })
-              .merge(in_use: in_use?)
+                         .as_json(include: { prompts: { except: %i[created_at updated_at] } })
+                         .merge(in_use: in_use?)
           else
             render json: { errors: @prompt_set.errors }, status: :unprocessable_entity
           end
