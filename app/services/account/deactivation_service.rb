@@ -5,24 +5,28 @@ module Account
     def self.call(user:, performer:, reason: nil, self_deactivated: false)
       original_email = user.email
       ActiveRecord::Base.transaction do
-        DeactivatedUser.create!(
-          user: user,
-          original_email: original_email,
-          reason: reason,
-          deactivated_by: performer,
-          deactivated_at: Time.current,
-        )
-        user.update_column(:email, sentinel_email_for(user))
-        Events::Recorder.record(
-          event_name: "user_deactivated",
-          user: performer,
-          metadata: {
-            target_user_id: user.id,
-            self_deactivated: self_deactivated,
+        DeactivatedUser.find_or_create_by!(user: user) do |deactivated|
+          deactivated.update!(
             original_email: original_email,
-          },
-        )
+            reason: reason,
+            deactivated_by: performer,
+            deactivated_at: Time.current,
+          )
+        end
+        user.update_column(:email, sentinel_email_for(user))
       end
+
+      Events::Recorder.record(
+        event_name: "user_deactivated",
+        user: performer,
+        metadata: {
+          target_user_id: user.id,
+          self_deactivated: self_deactivated,
+          original_email: original_email,
+        },
+      )
+
+      true
     end
 
     # Concurrent reactivation by two admins is protected with FOR UPDATE on the

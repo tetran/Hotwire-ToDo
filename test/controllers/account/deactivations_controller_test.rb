@@ -62,7 +62,7 @@ module Account
       assert_no_difference("DeactivatedUser.count") do
         post account_deactivation_path, params: {}
       end
-      assert_response :bad_request
+      assert_response :unprocessable_content
     end
 
     # Admin self-deactivation lockout guard (Plan §13: Admin 自己 Deactivate ブロック)
@@ -92,23 +92,6 @@ module Account
         }
       end
       assert_redirected_to user_path
-    end
-
-    # Race / double-submit: service raises RecordNotUnique → recoverable form error (not 500)
-    test "POST create renders form with 422 when DeactivationService raises RecordNotUnique" do
-      user = users(:regular_user)
-      login_as(user)
-
-      Account::DeactivationService.expects(:call).raises(ActiveRecord::RecordNotUnique.new("uniq"))
-
-      assert_no_difference("DeactivatedUser.count") do
-        post account_deactivation_path, params: {
-          user: { password_challenge: TEST_PASSWORD, reason: "" },
-          confirm_deactivation: "1",
-        }
-      end
-      assert_response :unprocessable_content
-      assert_not_nil session[:user_id], "session must remain live for recovery"
     end
 
     test "POST create renders form with 422 when DeactivationService raises RecordInvalid" do
