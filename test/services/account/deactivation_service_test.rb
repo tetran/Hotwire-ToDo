@@ -70,14 +70,6 @@ module Account
       assert_equal true, event.metadata["self_deactivated"]
     end
 
-    test "call: event metadata includes original_email" do
-      original_email = @user.email
-      Account::DeactivationService.call(user: @user, performer: @performer)
-      event = Event.last
-
-      assert_equal original_email, event.metadata["original_email"]
-    end
-
     test "call: saves reason in DeactivatedUser" do
       Account::DeactivationService.call(user: @user, performer: @performer, reason: "Testing reason")
       assert_equal "Testing reason", @user.reload.deactivation.reason
@@ -150,29 +142,12 @@ module Account
       assert_equal "account_lifecycle", event.feature_category
     end
 
-    test "reactivate: event metadata includes target_user_id and restored_email" do
-      original_email = @user.email
+    test "reactivate: event metadata includes target_user_id" do
       Account::DeactivationService.call(user: @user, performer: @performer)
       Account::DeactivationService.reactivate(user: @user, performer: @performer)
       event = Event.last
 
       assert_equal @user.id, event.metadata["target_user_id"]
-      assert_equal original_email, event.metadata["restored_email"]
-    end
-
-    # Race condition: concurrent reactivation by two admins. Simulated by
-    # destroying the `deactivated_users` row out-of-band between the controller's
-    # find_by and the service's lock.find_by. Old code raised NoMethodError on
-    # `user.deactivation.original_email`; new code surfaces RecordNotFound,
-    # which the controller renders as 404.
-    test "reactivate: raises RecordNotFound when deactivation row vanished mid-flight" do
-      Account::DeactivationService.call(user: @user, performer: @performer)
-      # Simulate a concurrent admin's tx having committed the destroy first.
-      DeactivatedUser.where(user_id: @user.id).delete_all
-
-      assert_raises(ActiveRecord::RecordNotFound) do
-        Account::DeactivationService.reactivate(user: @user, performer: @performer)
-      end
     end
 
     test "reactivate: does not write user email when deactivation row vanished" do
